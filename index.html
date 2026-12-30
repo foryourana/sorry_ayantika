@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I'm Truly Sorry</title>
+  <style>
+    :root {
+      --bg-top: #fff5f8;
+      --bg-mid: #f7f2ff;
+      --bg-bottom: #eef7ff;
+      --text-main: #3f2d4d;
+      --text-muted: #6f5d82;
+      --accent: #ff6b9d;
+      --accent-soft: rgba(255, 107, 157, 0.16);
+      --accent-glow: rgba(255, 107, 157, 0.35);
+      --envelope: #ffe066;
+      --envelope-dark: #f0c435;
+      --seal: #ff5c8a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Quicksand", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(255, 198, 220, 0.6), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(199, 186, 255, 0.5), transparent 45%),
+        linear-gradient(160deg, var(--bg-top), var(--bg-mid) 52%, var(--bg-bottom));
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Hearts float freely across the screen, including behind/over open space */
+    .hearts-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 3;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -40px;
+      font-size: 22px;
+      opacity: 0.72;
+      filter: drop-shadow(0 4px 10px rgba(255, 107, 157, 0.25));
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0) rotate(-6deg) scale(0.85); opacity: 0; }
+      15% { opacity: 0.8; }
+      85% { opacity: 0.7; }
+      100% { transform: translateY(-112vh) translateX(28px) rotate(12deg) scale(1.18); opacity: 0; }
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Frameless, transparent stage — no rectangular white card */
+    .stage {
+      display: none;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      padding: 28px 16px;
+      text-align: center;
+      animation: fadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .illustration {
+      min-height: 116px;
+      margin: 0 auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      animation: dollWobble 2.8s ease-in-out infinite;
+      user-select: none;
+    }
+
+    .illustration .emoji-fallback {
+      font-size: 72px;
+      line-height: 1.1;
+      filter: drop-shadow(0 8px 14px rgba(140, 96, 168, 0.2));
+    }
+
+    .illustration lottie-player,
+    .illustration img {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+    }
+
+    @keyframes dollWobble {
+      0%, 100% { transform: translateY(0) rotate(-2deg) scale(1); }
+      50% { transform: translateY(-9px) rotate(2.5deg) scale(1.04); }
+    }
+
+    h1, h2 {
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      color: #4a2e5c;
+      text-shadow: 0 2px 14px rgba(255, 255, 255, 0.9);
+    }
+    h1 { font-size: clamp(1.85rem, 4.5vw, 2.5rem); }
+    h2 { font-size: clamp(1.5rem, 3.8vw, 2.05rem); }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1.08rem;
+      line-height: 1.65;
+      max-width: 480px;
+      margin: 0 auto 28px;
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.9);
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(255, 107, 157, 0.35);
+      padding: 7px 18px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .envelope-wrap {
+      margin: 12px auto 26px;
+      width: 260px;
+      height: 165px;
+      position: relative;
+      cursor: pointer;
+      z-index: 4;
+      transition: transform 0.25s ease;
+    }
+
+    .envelope-wrap:hover { transform: translateY(-5px) rotate(-1deg) scale(1.03); }
+
+    .envelope {
+      width: 100%;
+      height: 100%;
+      background: var(--envelope);
+      border-radius: 18px;
+      position: relative;
+      box-shadow: 0 16px 32px rgba(240, 196, 53, 0.32);
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.75);
+    }
+
+    .envelope::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 49%, var(--envelope-dark) 50%);
+      opacity: 0.32;
+    }
+
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 92px;
+      background: #ffe885;
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      transform-origin: top center;
+      transition: transform 0.5s ease;
+      z-index: 2;
+    }
+
+    .envelope-wrap.open .flap { transform: rotateX(180deg); }
+
+    .seal {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--seal);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 8px 18px rgba(255, 92, 138, 0.4);
+      z-index: 3;
+    }
+
+    /* Frameless letter text */
+    .letter-card {
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 12px 8px 20px;
+      margin-bottom: 18px;
+    }
+
+    .letter-card p {
+      color: var(--text-main);
+      font-size: 1.06rem;
+      line-height: 1.85;
+      margin-bottom: 14px;
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.9);
+    }
+
+    .signature {
+      text-align: right;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 18px;
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.9);
+    }
+
+    .forgive-btn {
+      position: relative;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 360px;
+      padding: 16px 28px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff7eb3, #9b72ff);
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 14px 30px var(--accent-glow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .forgive-btn:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 18px 36px var(--accent-glow); }
+
+    .waiting-note {
+      margin-top: 14px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.9);
+    }
+
+    .photos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 22px 0 26px;
+      align-items: start;
+    }
+
+    .photo-slot {
+      aspect-ratio: 9 / 16; /* matches your tall phone photos */
+      border-radius: 20px;
+      border: 2px dashed rgba(255, 107, 157, 0.55);
+      background: rgba(255, 255, 255, 0.25);
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .photo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;       /* fills frame without stretching */
+      object-position: center 18%;
+      display: block;
+    }
+    
+
+    /* Frameless controls bar */
+    .controls {
+      position: relative;
+      z-index: 4;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: transparent;
+      border: none;
+      padding: 8px 4px;
+    }
+
+    .btn-secondary {
+      position: relative;
+      z-index: 4;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 107, 157, 0.45);
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--text-main);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .dots { display: flex; gap: 8px; }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(155, 114, 255, 0.35);
+      border: none;
+      cursor: pointer;
+    }
+    .dot.active { background: var(--accent); transform: scale(1.25); }
+  </style>
+  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+</head>
+<body>
+  <div class="hearts-layer" id="heartsLayer"></div>
+
+  <main class="app">
+    <section class="stage active" data-step="0">
+      <div class="illustration" data-anim="bears"></div>
+      <h1>Sorry 😔</h1>
+      <p class="subtitle">আমি কোনোদিন চায়নি তোমাকে Discomfort এ ফেলতে।।</p>
+      <button class="btn-secondary" onclick="nextStep()">চালিয়ে যাও →</button>
+    </section>
+
+    <section class="stage" data-step="1">
+      <div class="illustration" data-anim="pleading"></div>
+      <h2>You Mean Everything</h2>
+      <p class="subtitle">ভুল সময়ে মনের কথা বলে ফেলার জন্য দুঃখিত।।</p>
+      <button class="btn-secondary" onclick="nextStep()">চালিয়ে যাও →</button>
+    </section>
+
+    <section class="stage" data-step="2">
+      <div class="illustration" data-anim="panda"></div>
+      <h2>I'm Truly Sorry</h2>
+      <p class="subtitle">তুমি সময় নাও।।</p>
+      <button class="btn-secondary" onclick="nextStep()">চালিয়ে যাও →</button>
+    </section>
+
+    <section class="stage" data-step="3">
+      <p class="subtitle">পারলে আমাকে ক্ষমা করে দিও।।</p>
+      <div class="envelope-wrap" id="envelopeWrap" onclick="openEnvelope()">
+        <div class="envelope">
+          <div class="flap"></div>
+          <div class="seal">💌</div>
+        </div>
+      </div>
+      <p class="waiting-note">এই খাম টায় ক্লিক করো।।</p>
+    </section>
+
+    <section class="stage" data-step="4">
+      <div class="letter-card">
+        <h2>প্রিয় অয়ন্তিকা, 🌻🌻🌻</h2>
+        <p>"আমি সত্যিই দুঃখিত যে হুট করে আর ভুল সময়ে তোমাকে Propose করে ফেলেছি। আমার Feelings-টা ধরে রাখতে পারিনি বলেই তাড়াহুড়ো করে বলে ফেলেছি, কিন্তু সেটা ঠিক সময়ে হয়নি। তোমার জায়গা থেকে ভাবলে এখন তোমার নিজের সময় আর Space দরকার। আমাদের মাত্র এক মাস হলো পরিচয়, আর তোমার ব্রেকআপের পরও খুব বেশি দিন যায়নি।" </p>
+        <p>"আমার উদ্দেশ্য তোমাকে চাপ দেওয়া বা অস্বস্তিতে ফেলা ছিল না। আগে নিজের মনটা গুছিয়ে নাও, ব্রেকআপের রেশ থেকে পুরোপুরি বেরিয়ে আসো। কোনো তাড়াহুড়ো নেই। যেমন ছিলাম তেমনই থাক—তুমি সময় নাও।"</p>
+        <div class="illustration" data-anim="cat" style="min-height: 76px; margin: 12px auto;"></div>
+        <div class="signature">— 🌻- সুমন</div>
+      </div>
+      <button class="btn-secondary" onclick="nextStep()">পরে →</button>
+    </section>
+
+    <section class="stage" data-step="5">
+      <div class="pill">কোনো তাড়াহুড়ো নেই।</div>
+      <h2>তুমি কি আমাকে ক্ষমা করতে পারবে ? 🥺</h2>
+      <p class="subtitle">তুমি যতো খুশি সময় নাও।</p>
+      <button class="forgive-btn" onclick="goToStep(6)">আমি তোমাকে ক্ষমা করে দিলাম। ✨</button>
+      <p class="waiting-note">আমি আছি, তোমার অপেক্ষায়!!</p>
+    </section>
+
+    <section class="stage" data-step="6">
+      <h2>তোমার ধারণা নেই আমি এতো খুশি 🌻</h2>
+      <p class="subtitle">ধন্যবাদ তোমাকে, অমাকে ক্ষমা করার জন্য।। </p>
+      <div class="photos-grid">
+        <div class="photo-slot">
+           <img src="img1.jpeg" alt="Memory 1" />
+        </div>
+        <div class="photo-slot">
+  	   <img src="img2.jpeg" alt="Memory 1" />
+        </div>
+        <div class="photo-slot">
+	   <img src="img3.jpeg" alt="Memory 1" />
+	</div>
+      </div>
+      <button class="btn-secondary" onclick="goToStep(0)">প্রথম থেকে শুরু</button>
+    </section>
+
+    <div class="controls">
+      <button class="btn-secondary" id="prevBtn" onclick="prevStep()">← আগে</button>
+      <div class="dots" id="dots"></div>
+      <button class="btn-secondary" id="nextBtn" onclick="nextStep()">পরে →</button>
+    </div>
+  </main>
+
+  <script>
+    const ANIM_CONFIG = {
+      bears: {
+        lottie: "https://fonts.gstatic.com/s/e/notoemoji/latest/1f9f8/lottie.json",
+        fallback: "🧸🤎🧸"
+      },
+      pleading: {
+        lottie: "https://fonts.gstatic.com/s/e/notoemoji/latest/1f97a/lottie.json",
+        fallback: "🥺🤍"
+      },
+      panda: {
+        lottie: "https://fonts.gstatic.com/s/e/notoemoji/latest/1f43c/lottie.json",
+        fallback: "🐼💗"
+      },
+      cat: {
+        lottie: "https://fonts.gstatic.com/s/e/notoemoji/latest/1f63b/lottie.json",
+        fallback: "🐱💞"
+      }
+    };
+
+    function mountAnimations() {
+      document.querySelectorAll("[data-anim]").forEach((el) => {
+        const key = el.getAttribute("data-anim");
+        const cfg = ANIM_CONFIG[key];
+        if (!cfg) return;
+
+        const fallbackSpan = document.createElement("span");
+        fallbackSpan.className = "emoji-fallback";
+        fallbackSpan.textContent = cfg.fallback;
+
+        const player = document.createElement("lottie-player");
+        player.setAttribute("src", cfg.lottie);
+        player.setAttribute("background", "transparent");
+        player.setAttribute("speed", "1");
+        player.setAttribute("loop", "");
+        player.setAttribute("autoplay", "");
+
+        let loaded = false;
+        player.addEventListener("load", () => {
+          loaded = true;
+          fallbackSpan.remove();
+        });
+        player.addEventListener("error", () => {
+          if (!loaded) player.remove();
+        });
+
+        el.replaceChildren(fallbackSpan, player);
+      });
+    }
+
+    const stages = Array.from(document.querySelectorAll(".stage"));
+    const dotsContainer = document.getElementById("dots");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    let currentStep = 0;
+
+    function renderDots() {
+      dotsContainer.innerHTML = "";
+      stages.forEach((_, idx) => {
+        const dot = document.createElement("button");
+        dot.className = "dot" + (idx === currentStep ? " active" : "");
+        dot.setAttribute("aria-label", `Go to step ${idx + 1}`);
+        dot.onclick = () => goToStep(idx);
+        dotsContainer.appendChild(dot);
+      });
+    }
+
+    function goToStep(idx) {
+      currentStep = Math.max(0, Math.min(stages.length - 1, idx));
+      stages.forEach((stage, i) => stage.classList.toggle("active", i === currentStep));
+      prevBtn.disabled = currentStep === 0;
+      nextBtn.disabled = currentStep === stages.length - 1;
+      renderDots();
+    }
+
+    function nextStep() { goToStep(currentStep + 1); }
+    function prevStep() { goToStep(currentStep - 1); }
+
+    function openEnvelope() {
+      const wrap = document.getElementById("envelopeWrap");
+      wrap.classList.add("open");
+      setTimeout(() => goToStep(4), 550);
+    }
+
+    const heartsLayer = document.getElementById("heartsLayer");
+    const heartChars = ["💗", "🩷", "🤍", "✨", "🫶"];
+    for (let i = 0; i < 24; i++) {
+      const heart = document.createElement("span");
+      heart.className = "floating-heart";
+      heart.textContent = heartChars[i % heartChars.length];
+      heart.style.left = Math.random() * 100 + "%";
+      heart.style.animationDuration = 7 + Math.random() * 7 + "s";
+      heart.style.animationDelay = Math.random() * 6 + "s";
+      heartsLayer.appendChild(heart);
+    }
+
+    mountAnimations();
+    goToStep(0);
+  </script>
+</body>
+</html>
